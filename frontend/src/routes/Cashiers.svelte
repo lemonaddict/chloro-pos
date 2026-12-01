@@ -123,10 +123,10 @@
       <h1 class="text-2xl font-bold">Akun kasir</h1>
       <p class="text-muted">Kasir hanya melihat layar kasir: tanpa stok, laporan, dan pengaturan. Semua penjualannya tetap tercatat di tokomu.</p>
     </div>
-    <button type="button" class="btn btn-primary w-full sm:w-auto" onclick={openAdd} disabled={full}><Icon name="plus" /> Tambah kasir</button>
+    <button id="tour-cashiers-add" type="button" class="btn btn-primary w-full sm:w-auto" onclick={openAdd} disabled={full}><Icon name="plus" /> Tambah kasir</button>
   </div>
 
-  <p class="tabular-nums">Kasir aktif: <span class="font-semibold">{active} dari {limit}</span></p>
+  <p id="tour-cashiers-quota" class="tabular-nums">Kasir aktif: <span class="font-semibold">{active} dari {limit}</span></p>
   {#if full}
     <p class="rounded-xl bg-tint px-4 py-3 text-muted">Jatah kasirmu sudah penuh. Nonaktifkan salah satu kasir, atau hubungi kami kalau butuh lebih dari {limit}.</p>
   {/if}
@@ -149,7 +149,7 @@
     <p role="alert" class="rounded-xl bg-red-50 p-4 text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>
   {/if}
 
-  <ul class="space-y-3">
+  <ul id="tour-cashiers-list" class="space-y-3">
     {#each seats as seat (seat.id)}
       <li class="rounded-2xl border border-line bg-panel p-4 {seat.is_active ? '' : 'text-muted'}">
         <div class="flex items-center gap-3">

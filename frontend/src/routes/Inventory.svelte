@@ -128,14 +128,15 @@
 <div class="mx-auto max-w-5xl space-y-5 p-4 lg:p-6">
   <div class="flex flex-wrap items-center gap-3">
     <h1 class="mr-auto text-2xl font-bold">Stok dan harga</h1>
-    <label class="min-w-56 flex-1 sm:flex-none">
+    <label id="tour-inventory-search" class="min-w-56 flex-1 sm:flex-none">
       <span class="sr-only">Cari produk</span>
       <input class="input" type="search" placeholder="Cari produk" bind:value={search} autocomplete="off" />
     </label>
-    <button type="button" class="btn btn-primary" onclick={() => openForm()}>Tambah produk</button>
+    <button id="tour-inventory-add" type="button" class="btn btn-primary" onclick={() => openForm()}>Tambah produk</button>
   </div>
 
   <form
+    id="tour-inventory-category"
     class="flex flex-wrap items-center gap-3"
     onsubmit={(e) => {
       e.preventDefault();
@@ -153,9 +154,9 @@
   {#if error}
     <p role="alert" class="rounded-xl bg-red-50 p-4 text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>
   {:else if items.length === 0}
-    <p class="rounded-2xl border border-line bg-panel p-8 text-center text-muted">Belum ada produk. Tambahkan produk pertamamu untuk mulai berjualan.</p>
+    <p id="tour-inventory-empty" class="rounded-2xl border border-line bg-panel p-8 text-center text-muted">Belum ada produk. Tambahkan produk pertamamu untuk mulai berjualan.</p>
   {:else}
-    <div class="overflow-x-auto rounded-2xl border border-line bg-panel">
+    <div id="tour-inventory-table" class="overflow-x-auto rounded-2xl border border-line bg-panel">
       <table class="w-full text-left">
         <thead class="border-b border-line text-sm text-muted">
           <tr>

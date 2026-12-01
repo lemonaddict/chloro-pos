@@ -1,7 +1,9 @@
 <script>
+  import { onMount, onDestroy } from 'svelte';
   import { session, signOut } from '../lib/session.svelte.js';
   import { settings } from '../lib/settings.svelte.js';
   import { router, navigate } from '../lib/router.svelte.js';
+  import { startPageTour, maybeStartInitialTour, destroyTour } from '../lib/tour.js';
   import Logo from './Logo.svelte';
   import Icon from './Icon.svelte';
 
@@ -25,9 +27,20 @@
   const incomplete = $derived(role === 'owner' && settings.loaded && (!settings.address || !settings.phone));
   const onSettings = $derived(router.path === '/pengaturan');
 
+  onMount(() => {
+    maybeStartInitialTour(router.path, role);
+  });
+  onDestroy(destroyTour);
+
   function go(event, path) {
     event.preventDefault();
+    destroyTour();
     navigate(path);
+  }
+
+  function handleSignOut() {
+    destroyTour();
+    signOut();
   }
 </script>
 
@@ -38,6 +51,7 @@
   -->
   <div class="fixed inset-0 flex flex-col overflow-hidden md:flex-row print:static print:block print:h-auto print:overflow-visible">
     <nav
+      id="tour-nav"
       aria-label="Menu utama"
       class="order-last flex shrink-0 items-center justify-around gap-1 border-t border-line bg-panel p-1.5 md:order-first md:w-28 md:flex-col md:justify-start md:gap-2 md:border-r md:border-t-0 md:px-2 md:py-4 print:hidden"
     >
@@ -67,10 +81,21 @@
           <p class="truncate text-sm font-semibold text-ink md:text-base">{settings.business_name || 'ChloroPOS'}</p>
           <p class="truncate text-xs text-muted">Halo, {session.user?.display_name}</p>
         </div>
+        <button
+          type="button"
+          id="tour-help-btn"
+          onclick={() => startPageTour(router.path, role)}
+          aria-label="Panduan penggunaan"
+          title="Panduan penggunaan"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-semibold text-ink hover:bg-tint md:text-sm"
+        >
+          <Icon name="help" class="size-3.5 md:size-4" />
+          <span class="hidden sm:inline">Panduan</span>
+        </button>
         {#if role === 'owner'}
           <button
             type="button"
-            onclick={() => navigate('/pengaturan')}
+            onclick={(e) => go(e, '/pengaturan')}
             aria-label="Pengaturan"
             aria-current={onSettings ? 'page' : undefined}
             title="Pengaturan"
@@ -81,7 +106,7 @@
         {/if}
         <button
           type="button"
-          onclick={signOut}
+          onclick={handleSignOut}
           class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-semibold text-ink hover:bg-tint md:text-sm"
         >
           <Icon name="logout" class="size-3.5 md:size-4" />
@@ -94,7 +119,7 @@
           <div class="flex flex-wrap items-center gap-3 border-b border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 print:hidden dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
             <Icon name="alert" class="size-5 shrink-0" />
             <p class="flex-1">Alamat dan nomor telepon usaha belum diisi, jadi nota belum lengkap.</p>
-            <button type="button" class="btn btn-quiet min-h-10 px-4 text-base" onclick={() => navigate('/pengaturan')}>Lengkapi sekarang</button>
+            <button type="button" class="btn btn-quiet min-h-10 px-4 text-base" onclick={(e) => go(e, '/pengaturan')}>Lengkapi sekarang</button>
           </div>
         {/if}
         {@render children()}
@@ -108,7 +133,10 @@
       <Logo size="size-9" />
       <span class="min-w-0 truncate font-semibold">{settings.business_name}</span>
       <span class="ml-auto hidden truncate text-sm text-muted sm:block">{session.user?.display_name}</span>
-      <button type="button" class="chip gap-2" onclick={signOut}><Icon name="logout" class="size-4" /> Keluar</button>
+      <button type="button" id="tour-help-btn" class="chip gap-2" onclick={() => startPageTour(router.path, role)} aria-label="Panduan penggunaan">
+        <Icon name="help" class="size-4" /> <span class="hidden sm:inline">Panduan</span>
+      </button>
+      <button type="button" class="chip gap-2" onclick={handleSignOut}><Icon name="logout" class="size-4" /> Keluar</button>
     </header>
     <main class="min-h-0 flex-1 overflow-y-auto overscroll-contain print:overflow-visible">{@render children()}</main>
   </div>

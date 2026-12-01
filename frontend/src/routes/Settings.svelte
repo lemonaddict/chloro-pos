@@ -115,7 +115,7 @@
   <h1 class="text-2xl font-bold">Pengaturan usaha</h1>
   <p class="mt-1 max-w-2xl text-muted">Data ini dicetak di setiap struk. Isi sesuai dokumen resmi usahamu. Untuk tarif pajak dan kewajiban nota atau faktur, tanyakan ke konsultan pajak.</p>
 
-  <section class="mt-6 space-y-3" aria-label="Tampilan">
+  <section id="tour-settings-theme" class="mt-6 space-y-3" aria-label="Tampilan">
     <h2 class="text-lg font-semibold">Tampilan</h2>
     <p class="text-sm text-muted">Pilih tema terang, gelap, atau ikut pengaturan perangkat.</p>
     <div class="flex flex-wrap gap-2">
@@ -157,7 +157,7 @@
 
   <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
     <form onsubmit={save} oninput={() => (dirty = true)} class="space-y-8">
-      <section class="space-y-4">
+      <section id="tour-settings-profile" class="space-y-4">
         <h2 class="text-lg font-semibold">Profil usaha</h2>
         <label class="block"><span class="mb-1 block font-medium">Nama usaha</span><input class="input" bind:value={form.business_name} required maxlength="80" /></label>
         <label class="block">
@@ -175,7 +175,7 @@
         </label>
       </section>
 
-      <section class="space-y-4">
+      <section id="tour-settings-tax" class="space-y-4">
         <h2 class="text-lg font-semibold">Pajak</h2>
         <label class="flex min-h-11 items-center gap-3">
           <input type="checkbox" class="size-5 accent-emerald-600" bind:checked={form.tax_enabled} />
@@ -203,10 +203,10 @@
       {#if error}<p role="alert" class="rounded-xl bg-red-50 px-4 py-3 text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>{/if}
       {#if saved}<p role="status" class="rounded-xl bg-tint px-4 py-3 font-medium text-emerald-800 dark:text-emerald-300">Pengaturan tersimpan.</p>{/if}
 
-      <button type="submit" class="btn btn-primary w-full sm:w-auto" disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan pengaturan'}</button>
+      <button id="tour-settings-save" type="submit" class="btn btn-primary w-full sm:w-auto" disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan pengaturan'}</button>
     </form>
 
-    <aside class="lg:sticky lg:top-6 lg:self-start" aria-label="Contoh struk">
+    <aside id="tour-settings-preview" class="lg:sticky lg:top-6 lg:self-start" aria-label="Contoh struk">
       <p class="mb-2 font-medium text-muted">Contoh struk</p>
       <div class="rounded-2xl border border-line bg-paper p-5 text-forest shadow-sm">
         <ReceiptPaper order={previewOrder} biz={previewBiz} printable={false} />

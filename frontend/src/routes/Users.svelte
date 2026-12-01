@@ -128,7 +128,7 @@
       <h1 class="text-2xl font-bold">Pengguna</h1>
       <p class="text-muted">Pelanggan SOHO yang memakai ChloroPOS. Dari sini kamu hanya mengatur akunnya. Stok dan penjualan toko mereka tidak terlihat.</p>
     </div>
-    <button type="button" class="btn btn-primary w-full sm:w-auto" onclick={openAdd}><Icon name="plus" /> Tambah pelanggan</button>
+    <button id="tour-users-add" type="button" class="btn btn-primary w-full sm:w-auto" onclick={openAdd}><Icon name="plus" /> Tambah pelanggan</button>
   </div>
 
   {#if notice}
@@ -143,7 +143,7 @@
   {#if error}
     <p role="alert" class="rounded-xl bg-red-50 p-4 text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>
   {:else}
-    <ul class="space-y-3">
+    <ul id="tour-users-list" class="space-y-3">
     {#each users as u (u.id)}
       <li class="rounded-2xl border border-line bg-panel p-4 {u.is_active ? '' : 'text-muted'}">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">

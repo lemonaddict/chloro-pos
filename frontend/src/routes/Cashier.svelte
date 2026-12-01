@@ -203,7 +203,7 @@
 <div class="grid h-full grid-cols-1 lg:grid-cols-[minmax(0,1fr)_25rem]">
   <!-- Produk -->
   <section class="flex min-h-0 flex-col gap-4 p-4 lg:p-6" aria-label="Produk">
-    <label class="relative block">
+    <label id="tour-cashier-search" class="relative block">
       <span class="sr-only">Cari produk</span>
       <input
         bind:this={searchEl}
@@ -217,13 +217,13 @@
       <kbd class="kbd absolute right-3 top-1/2 -translate-y-1/2">F2</kbd>
     </label>
 
-    <div class="flex flex-wrap gap-2" role="group" aria-label="Kategori">
+    <div id="tour-cashier-categories" class="flex flex-wrap gap-2" role="group" aria-label="Kategori">
       {#each [{ id: '', name: 'Semua' }, ...categories] as c (c.id)}
         <button type="button" class="chip" aria-pressed={categoryId === c.id} onclick={() => (categoryId = c.id)}>{c.name}</button>
       {/each}
     </div>
 
-    <div class="min-h-0 flex-1 overflow-y-auto">
+    <div id="tour-cashier-products" class="min-h-0 flex-1 overflow-y-auto">
       {#if loadError}
         <p role="alert" class="rounded-xl bg-red-50 p-4 text-red-800 dark:bg-red-950 dark:text-red-200">{loadError}</p>
       {:else if products.length === 0}
@@ -245,7 +245,7 @@
   </section>
 
   <!-- Penjualan saat ini -->
-  <aside class="flex min-h-0 flex-col border-t border-line bg-panel lg:border-l lg:border-t-0" aria-label="Penjualan saat ini">
+  <aside id="tour-cashier-cart" class="flex min-h-0 flex-col border-t border-line bg-panel lg:border-l lg:border-t-0" aria-label="Penjualan saat ini">
     <header class="flex items-center justify-between px-5 py-4">
       <h2 class="text-lg font-semibold">Penjualan saat ini</h2>
       {#if cart.lines.length > 0}
@@ -294,7 +294,7 @@
         <span class="text-lg text-muted">Total</span>
         <span class="text-4xl font-bold tabular-nums">{money(payable)}</span>
       </div>
-      <button type="button" class="btn btn-primary h-16 w-full text-2xl" disabled={cart.lines.length === 0} onclick={openPayment}>
+      <button id="tour-cashier-pay" type="button" class="btn btn-primary h-16 w-full text-2xl" disabled={cart.lines.length === 0} onclick={openPayment}>
         Bayar <kbd class="kbd-on-primary">F1</kbd>
       </button>
     </footer>

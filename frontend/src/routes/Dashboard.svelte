@@ -97,7 +97,7 @@
 <div class="mx-auto max-w-5xl space-y-8 p-4 lg:p-6">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <p class="font-medium text-muted">{todayLabel}</p>
-    <div class="flex flex-wrap items-center gap-3">
+    <div id="tour-dashboard-controls" class="flex flex-wrap items-center gap-3">
       <div class="flex gap-2" role="group" aria-label="Rentang waktu">
         {#each ranges as r (r)}
           <button type="button" class="chip" aria-pressed={days === r} onclick={() => (days = r)}>{r} hari</button>
@@ -125,7 +125,7 @@
     <p class="sr-only" role="status">Memuat angka hari ini</p>
   {:else}
     <!-- Hari ini, dalam satu kalimat -->
-    <section aria-label="Hari ini" class="space-y-4">
+    <section id="tour-dashboard-today" aria-label="Hari ini" class="space-y-4">
       <h1 class="max-w-3xl text-3xl font-semibold leading-tight tracking-tight tabular-nums sm:text-4xl">
         {#if today.orders > 0}
           Hari ini penjualanmu sudah {money(today.revenue_cents)} dari {today.orders} transaksi.
@@ -150,7 +150,7 @@
     </section>
 
     <!-- Penjualan per hari -->
-    <section class="rounded-2xl border border-line bg-panel p-5 sm:p-6" aria-label="Penjualan per hari" aria-busy={refreshing}>
+    <section id="tour-dashboard-chart" class="rounded-2xl border border-line bg-panel p-5 sm:p-6" aria-label="Penjualan per hari" aria-busy={refreshing}>
       <header class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <h2 class="text-lg font-semibold">Penjualan {days} hari terakhir</h2>
         <dl class="flex gap-6">
@@ -203,7 +203,7 @@
       </table>
     </section>
 
-    <div class="grid gap-8 lg:grid-cols-2">
+    <div id="tour-dashboard-insights" class="grid gap-8 lg:grid-cols-2">
       <!-- Terlaris -->
       <section class="rounded-2xl border border-line bg-panel p-5 sm:p-6" aria-label="Produk terlaris">
         <h2 class="mb-4 text-lg font-semibold">Produk terlaris</h2>
@@ -261,7 +261,7 @@
     </div>
 
     <!-- Unduh Excel -->
-    <section class="rounded-2xl border border-line bg-panel p-5 sm:p-6" aria-label="Unduh laporan">
+    <section id="tour-dashboard-export" class="rounded-2xl border border-line bg-panel p-5 sm:p-6" aria-label="Unduh laporan">
       <h2 class="text-lg font-semibold">Unduh laporan Excel</h2>
       <p class="mt-1 text-muted">Isinya ringkasan harian, semua transaksi, item terjual, stok saat ini, dan riwayat stok.</p>
       <form class="mt-4 flex flex-wrap items-end gap-3" onsubmit={exportExcel}>
