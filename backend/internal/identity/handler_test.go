@@ -18,7 +18,16 @@ import (
 
 func newTestRouter(t *testing.T, f *fixture, secureCookie, isProd bool, allowedOrigins []string) http.Handler {
 	t.Helper()
-	h := NewHandler(f.svc, secureCookie, isProd, middleware.NewRateLimiter(t.Context(), rate.Every(time.Second), 20))
+	cookies, err := auth.NewCookiePolicy(auth.CookieOptions{
+		Production:     isProd,
+		Secure:         secureCookie,
+		SameSite:       "auto",
+		AllowedOrigins: allowedOrigins,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := NewHandler(f.svc, cookies, middleware.NewRateLimiter(t.Context(), rate.Every(time.Second), 20))
 	ipLimit := middleware.NewRateLimiter(t.Context(), rate.Every(time.Second), 20)
 
 	r := chi.NewRouter()

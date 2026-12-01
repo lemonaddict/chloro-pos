@@ -13,11 +13,12 @@ import (
 )
 
 type Config struct {
-	Env            string
-	HTTPAddr       string
-	DatabaseURL    string
-	DBMaxConns     int32
-	DBMinConns     int32
+	Env                 string
+	HTTPAddr            string
+	DatabaseURL         string
+	DatabaseURLUnpooled string
+	DBMaxConns          int32
+	DBMinConns          int32
 	JWTSecret      []byte
 	SessionTTL     time.Duration
 	CookieSecure   bool
@@ -33,6 +34,8 @@ type Config struct {
 }
 
 func Load() (Config, error) {
+	loadDotEnv(".env.local")
+	loadDotEnv("../.env.local")
 	loadDotEnv(".env")
 	loadDotEnv("../.env")
 
@@ -46,6 +49,7 @@ func Load() (Config, error) {
 		Env:                    env,
 		HTTPAddr:               httpAddr(env),
 		DatabaseURL:            os.Getenv("DATABASE_URL"),
+		DatabaseURLUnpooled:    os.Getenv("DATABASE_URL_UNPOOLED"),
 		DBMaxConns:             int32(getInt("DB_MAX_CONNS", 10)),
 		DBMinConns:             int32(getInt("DB_MIN_CONNS", 2)),
 		JWTSecret:              []byte(os.Getenv("JWT_SECRET")),
@@ -69,6 +73,16 @@ func Load() (Config, error) {
 		c.DBMinConns = c.DBMaxConns
 	}
 	return c, nil
+}
+
+// MigrationDatabaseURL returns the direct (unpooled) connection string when configured
+// (e.g. Neon DATABASE_URL_UNPOOLED) so session-level advisory locks and DDL run directly,
+// falling back to DatabaseURL otherwise.
+func (c Config) MigrationDatabaseURL() string {
+	if c.DatabaseURLUnpooled != "" {
+		return c.DatabaseURLUnpooled
+	}
+	return c.DatabaseURL
 }
 
 // first returns the first variable that is set. The BOOTSTRAP_OWNER_* names still work, so an

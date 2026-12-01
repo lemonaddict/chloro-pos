@@ -58,3 +58,14 @@ func TestHTTPAddr(t *testing.T) {
 		}
 	}
 }
+
+func TestMigrationDatabaseURL(t *testing.T) {
+	c := Config{DatabaseURL: "postgres://pooler/db"}
+	if got := c.MigrationDatabaseURL(); got != c.DatabaseURL {
+		t.Fatalf("fallback want %q, got %q", c.DatabaseURL, got)
+	}
+	c.DatabaseURLUnpooled = "postgres://direct/db"
+	if got := c.MigrationDatabaseURL(); got != c.DatabaseURLUnpooled {
+		t.Fatalf("unpooled want %q, got %q", c.DatabaseURLUnpooled, got)
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -26,16 +27,23 @@ func NewPool(ctx context.Context, url string, maxConns, minConns int32) (*pgxpoo
 	cfg.MaxConnLifetimeJitter = 5 * time.Minute
 	cfg.MaxConnIdleTime = 5 * time.Minute
 	cfg.HealthCheckPeriod = time.Minute
-	cfg.ConnConfig.ConnectTimeout = 5 * time.Second
-	cfg.ConnConfig.RuntimeParams["application_name"] = "chloropos"
-	cfg.ConnConfig.RuntimeParams["statement_timeout"] = "15000"
-	cfg.ConnConfig.RuntimeParams["idle_in_transaction_session_timeout"] = "30000"
+	// Allow enough time for serverless Postgres (e.g. Neon) cold-start wakeups and TLS handshake.
+	cfg.ConnConfig.ConnectTimeout = 15 * time.Second
+	if strings.Contains(cfg.ConnConfig.Host, "-pooler") {
+		// PgBouncer transaction pooling (Neon pooled URL) cannot rely on per-connection named
+		// prepared statement caches across multiplexed backend connections.
+		cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec
+	} else {
+		cfg.ConnConfig.RuntimeParams["application_name"] = "chloropos"
+		cfg.ConnConfig.RuntimeParams["statement_timeout"] = "15000"
+		cfg.ConnConfig.RuntimeParams["idle_in_transaction_session_timeout"] = "30000"
+	}
 
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("create pool: %w", err)
 	}
-	pingCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	pingCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 	if err := pool.Ping(pingCtx); err != nil {
 		pool.Close()

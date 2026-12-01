@@ -5,3 +5,4 @@ frontend/dist/
 backend/*.exe
 backend/bin/
 *.log
+.neon

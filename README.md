@@ -172,13 +172,14 @@ ALTER ROLE chloropos_app SET idle_in_transaction_session_timeout = '30s';
 ```
 
 3. Cek: `SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = 'chloropos_app';` harus menghasilkan `false` dan `false`. Setelah API pertama kali jalan, log-nya **tidak boleh** memuat peringatan *"the database role bypasses row-level security"*.
-4. Ambil connection string **direct**, yaitu host **tanpa** `-pooler` (di dialog Connect, matikan *Connection pooling*), lalu ganti user dan password dengan `chloropos_app`:
+4. Ambil connection string **pooled** (`DATABASE_URL`) dan **direct / unpooled** (`DATABASE_URL_UNPOOLED`, tanpa `-pooler`), atau jalankan `neon deploy` yang otomatis mengisi keduanya ke `.env`:
 
 ```text
-postgresql://chloropos_app:PASSWORD@ep-xxxxxx.REGION.aws.neon.tech/neondb?sslmode=require
+DATABASE_URL=postgresql://chloropos_app:PASSWORD@ep-xxxxxx-pooler.REGION.aws.neon.tech/neondb?sslmode=require
+DATABASE_URL_UNPOOLED=postgresql://chloropos_app:PASSWORD@ep-xxxxxx.REGION.aws.neon.tech/neondb?sslmode=require
 ```
 
-Kenapa direct: aplikasi mengirim `statement_timeout` sebagai parameter startup, dan migrasi memakai advisory lock tingkat sesi. Keduanya bermasalah lewat PgBouncer (mode transaksi), yang dipakai endpoint `-pooler`. Mulailah dari database kosong; jangan menjalankan aplikasi dengan role pemilik bawaan lebih dulu, karena tabel yang terbuat akan dimiliki role itu.
+Jika `DATABASE_URL` memakai host `-pooler` (PgBouncer mode transaksi), aplikasi otomatis memakai `QueryExecModeExec` dan menonaktifkan startup parameter yang tidak didukung PgBouncer, sementara migrasi (yang memakai advisory lock tingkat sesi) otomatis dijalankan lewat `DATABASE_URL_UNPOOLED`. Jika hanya mengisi satu `DATABASE_URL` direct (tanpa `-pooler`), keduanya memakai koneksi direct tersebut. Mulailah dari database kosong; jangan menjalankan aplikasi dengan role pemilik bawaan lebih dulu, karena tabel yang terbuat akan dimiliki role itu.
 
 **2.2 Render: Web Service (API)**
 

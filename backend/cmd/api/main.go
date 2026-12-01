@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -42,7 +43,19 @@ func run() error {
 	}
 	defer pool.Close()
 
-	if err := database.Migrate(ctx, pool, migrations.FS); err != nil {
+	// Use the unpooled/direct URL for migrations when provided (e.g. Neon DATABASE_URL_UNPOOLED),
+	// because Migrate holds a session-level pg_advisory_lock that is unsafe on PgBouncer transaction pooling.
+	if migURL := cfg.MigrationDatabaseURL(); migURL != cfg.DatabaseURL {
+		migPool, err := database.NewPool(ctx, migURL, 1, 0)
+		if err != nil {
+			return fmt.Errorf("migration database: %w", err)
+		}
+		err = database.Migrate(ctx, migPool, migrations.FS)
+		migPool.Close()
+		if err != nil {
+			return err
+		}
+	} else if err := database.Migrate(ctx, pool, migrations.FS); err != nil {
 		return err
 	}
 
