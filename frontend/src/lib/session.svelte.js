@@ -1,9 +1,11 @@
 import { api, ApiError, CROSS_ORIGIN, setCsrfToken, setUnauthorizedHandler } from './api.js';
 import { resetSettings } from './settings.svelte.js';
+import { navigate } from './router.svelte.js';
 
 // The session cookie is httpOnly, so the page can't read it. It only learns who is signed in
 // (and the CSRF token) from the API.
 export const session = $state({ user: null, ready: false });
+export const logoutFlow = $state({ confirmOpen: false, busy: false, signedOutNotice: false });
 
 const COOKIE_BLOCKED =
   'Browser menolak cookie sesi dari server API karena aplikasi dan API ada di situs yang berbeda. ' +
@@ -20,6 +22,7 @@ export async function restoreSession() {
     apply(await api.get('/auth/me'));
   } catch {
     apply(null);
+    navigate('/', { replace: true });
   } finally {
     session.ready = true;
   }
@@ -40,20 +43,43 @@ async function begin(payload) {
 }
 
 export async function signIn(username, password) {
+  logoutFlow.signedOutNotice = false;
   await begin(await api.post('/auth/login', { username, password }));
 }
 
 // A kasir signs in with the shop's username and the code the owner gave that kasir, never the owner's password.
 export async function signInCashier(username, code) {
+  logoutFlow.signedOutNotice = false;
   await begin(await api.post('/auth/login/cashier', { username, code }));
 }
 
-export async function signOut() {
+export function requestSignOut() {
+  logoutFlow.confirmOpen = true;
+}
+
+export function cancelSignOut() {
+  if (!logoutFlow.busy) logoutFlow.confirmOpen = false;
+}
+
+export async function confirmSignOut() {
+  if (logoutFlow.busy) return;
+  logoutFlow.busy = true;
   try {
     await api.post('/auth/logout');
   } finally {
+    logoutFlow.busy = false;
+    logoutFlow.confirmOpen = false;
     apply(null);
+    navigate('/', { replace: true });
+    logoutFlow.signedOutNotice = true;
   }
 }
 
-setUnauthorizedHandler(() => apply(null));
+export function signOut() {
+  requestSignOut();
+}
+
+setUnauthorizedHandler(() => {
+  apply(null);
+  if (session.ready) navigate('/', { replace: true });
+});

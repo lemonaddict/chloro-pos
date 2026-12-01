@@ -1,9 +1,11 @@
 <script>
   import { onMount } from 'svelte';
-  import { session, restoreSession } from './lib/session.svelte.js';
+  import { session, logoutFlow, restoreSession, cancelSignOut, confirmSignOut } from './lib/session.svelte.js';
   import { loadSettings, settings } from './lib/settings.svelte.js';
   import { router } from './lib/router.svelte.js';
   import AppShell from './components/AppShell.svelte';
+  import Dialog from './components/Dialog.svelte';
+  import Icon from './components/Icon.svelte';
   import Login from './routes/Login.svelte';
   import Cashier from './routes/Cashier.svelte';
   import Inventory from './routes/Inventory.svelte';
@@ -61,3 +63,36 @@
     <Page />
   </AppShell>
 {/if}
+
+<!-- Konfirmasi keluar -->
+<Dialog bind:open={logoutFlow.confirmOpen} label="Konfirmasi keluar">
+  <div class="space-y-5 p-6 text-center">
+    <div class="mx-auto grid size-14 place-items-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+      <Icon name="logout" class="size-7" />
+    </div>
+    <div class="space-y-1.5">
+      <h2 class="text-xl font-semibold">Keluar dari ChloroPOS?</h2>
+      <p class="text-muted">Apakah Anda yakin ingin keluar?</p>
+    </div>
+    <div class="flex gap-3">
+      <button type="button" class="btn btn-quiet flex-1" onclick={cancelSignOut} disabled={logoutFlow.busy}>Batal</button>
+      <button type="button" class="btn btn-primary flex-1" onclick={confirmSignOut} disabled={logoutFlow.busy}>
+        {logoutFlow.busy ? 'Keluar…' : 'Ya, keluar'}
+      </button>
+    </div>
+  </div>
+</Dialog>
+
+<!-- Notifikasi setelah logout -->
+<Dialog bind:open={logoutFlow.signedOutNotice} label="Status keluar">
+  <div class="space-y-5 p-6 text-center">
+    <div class="mx-auto grid size-14 place-items-center rounded-full bg-tint text-emerald-700 dark:text-emerald-400">
+      <Icon name="check" class="size-7" />
+    </div>
+    <div class="space-y-1.5">
+      <h2 class="text-xl font-semibold">Berhasil keluar</h2>
+      <p class="text-muted">Anda telah log out.</p>
+    </div>
+    <button type="button" class="btn btn-primary w-full" onclick={() => (logoutFlow.signedOutNotice = false)}>OK</button>
+  </div>
+</Dialog>

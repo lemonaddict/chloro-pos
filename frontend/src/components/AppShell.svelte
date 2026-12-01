@@ -1,6 +1,6 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
-  import { session, signOut } from '../lib/session.svelte.js';
+  import { session, requestSignOut } from '../lib/session.svelte.js';
   import { settings } from '../lib/settings.svelte.js';
   import { router, navigate } from '../lib/router.svelte.js';
   import { startPageTour, maybeStartInitialTour, destroyTour } from '../lib/tour.js';
@@ -40,16 +40,17 @@
 
   function handleSignOut() {
     destroyTour();
-    signOut();
+    requestSignOut();
   }
 </script>
 
 {#if hasMenu}
   <!--
-    fixed inset-0 locks the shell to the viewport so the document never scrolls.
+    fixed inset-0 + overflow-clip locks the shell to the viewport without creating a programmatic
+    scroll container (overflow-hidden can still be scrolled by scrollIntoView and trap the header).
     Only <main> scrolls → no double scrollbar. print: reverts to normal flow.
   -->
-  <div class="fixed inset-0 flex flex-col overflow-hidden md:flex-row print:static print:block print:h-auto print:overflow-visible">
+  <div class="fixed inset-0 flex flex-col overflow-clip md:flex-row print:static print:block print:h-auto print:overflow-visible">
     <nav
       id="tour-nav"
       aria-label="Menu utama"
@@ -74,7 +75,7 @@
       </div>
     </nav>
 
-    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-clip">
       <!-- Header: on mobile, settings gear next to Keluar. On desktop, settings is in the sidebar. -->
       <header class="flex shrink-0 items-center gap-2 border-b border-line bg-panel px-4 py-2.5 print:hidden sm:gap-3">
         <div class="min-w-0 flex-1">
@@ -128,7 +129,7 @@
   </div>
 {:else}
   <!-- A kasir gets the till and nothing else: no menu, no totals, no stock counts. -->
-  <div class="fixed inset-0 flex flex-col overflow-hidden print:static print:block print:h-auto print:overflow-visible">
+  <div class="fixed inset-0 flex flex-col overflow-clip print:static print:block print:h-auto print:overflow-visible">
     <header class="flex shrink-0 items-center gap-3 border-b border-line bg-panel px-4 py-2.5 print:hidden">
       <Logo size="size-9" />
       <span class="min-w-0 truncate font-semibold">{settings.business_name}</span>

@@ -309,6 +309,7 @@ export function startPageTour(path, role) {
     closeBtnLabel: 'Tutup panduan',
     allowClose: true,
     smoothScroll: true,
+    scrollIntoView: { block: 'nearest', inline: 'nearest' },
     skipMissingElement: true,
     stagePadding: 8,
     stageRadius: 12,
@@ -316,6 +317,9 @@ export function startPageTour(path, role) {
     steps,
     onDestroyed: () => {
       if (activeDriver === instance) activeDriver = null;
+      // Ensure the root document never retains accidental scroll offsets after tour ends.
+      if (document.documentElement.scrollTop !== 0) document.documentElement.scrollTop = 0;
+      if (document.body.scrollTop !== 0) document.body.scrollTop = 0;
     },
   });
 

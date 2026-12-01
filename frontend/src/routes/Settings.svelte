@@ -6,7 +6,7 @@
   import ReceiptPaper from '../components/ReceiptPaper.svelte';
   import Icon from '../components/Icon.svelte';
   import { theme, setTheme } from '../lib/theme.svelte.js';
-  import { session, signOut } from '../lib/session.svelte.js';
+  import { session, requestSignOut } from '../lib/session.svelte.js';
 
   const fromSettings = () => ({
     business_name: settings.business_name,
@@ -146,7 +146,7 @@
       </div>
       <button
         type="button"
-        onclick={signOut}
+        onclick={requestSignOut}
         class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-sm font-semibold text-ink hover:bg-tint"
       >
         <Icon name="logout" class="size-4" />
